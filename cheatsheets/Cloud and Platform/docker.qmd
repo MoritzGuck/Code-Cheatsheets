@@ -52,8 +52,7 @@ flowchart TD
 ::: {.panel-tabset}
 ### Basic
 
-`Dockerfile` example:
-```dockerfile
+```{.dockerfile filename="Dockerfile"}
 FROM rocker/shiny:latest # <1>
 RUN apt-get update # <2>
 RUN apt-get install -qq -y libpq-dev # <2>
@@ -84,7 +83,7 @@ HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost:3838/ || ex
 
 Example of a multi-stage Python `Dockerfile`: install dependencies in a build stage, then copy only the virtual environment and application into the runtime image. This makes the image smaller (faster deploys, less regisry storage, smaller attack surface). 
 
-```dockerfile
+```{.dockerfile filename="Dockerfile"}
 # ---- Build stage: install dependencies with uv ----
 FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS build # <1>
 
@@ -197,8 +196,7 @@ docker exec -it rocker/shiny /usr/local/bin/R
 
 Docker Compose is a tool for defining and running multi-container Docker applications using a YAML file.
 
-Example `docker-compose.yml`:
-```yaml
+```{.yaml filename="docker-compose.yml"}
 services:
   postgres:
     container_name: db_container
