@@ -31,6 +31,10 @@ body.quarto-dark pre code {
   color: #f8f9fa;
 }
 
+body .code-with-filename-file pre {
+  background-color: transparent !important;
+}
+
 body.quarto-dark .sidebar-search input,
 body.quarto-dark #quarto-search input,
 body.quarto-dark .aa-Input,

@@ -47,8 +47,6 @@ flowchart TD
 
 ## Basic
 
-`Dockerfile` example:
-
 ``` dockerfile
 FROM rocker/shiny:latest # <1>
 RUN apt-get update # <2>
@@ -183,8 +181,6 @@ docker exec -it rocker/shiny /usr/local/bin/R
 ## Docker Compose
 
 Docker Compose is a tool for defining and running multi-container Docker applications using a YAML file.
-
-Example `docker-compose.yml`:
 
 ``` yaml
 services:

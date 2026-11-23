@@ -41,6 +41,31 @@ Content 1
 
 Content 2
 
+## Code blocks
+
+Use `code-annotations: hover` in the front-matter of your .qmd file for the hover-effect below.
+
+This code block…
+
+```` code-annotation-code
+```{.python filename="main.py"}
+import pandas as pd
+
+df = pd.Dataframe() # <1>
+```
+1. Creates a container for tabular data.
+````
+
+… renders as:
+
+``` python
+import pandas as pd
+
+df = pd.Dataframe() # <1>
+```
+
+1.  Creates a container for tabular data.
+
 ## Tables
 
 Markdown table  
