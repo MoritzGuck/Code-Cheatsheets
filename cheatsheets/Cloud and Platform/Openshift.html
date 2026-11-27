@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d78acae3858d1baf6a88263ba6ab9ad3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-c5c82e84eee32ffba3e6ce18385c3236.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d78acae3858d1baf6a88263ba6ab9ad3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8576f0eae0c2a2e3e536ecdeab51909b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-a3436c345cad3b63314cc05428980ae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-8576f0eae0c2a2e3e536ecdeab51909b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../../site_libs/quarto-contrib/fontawesome6-6.7.2/all.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/fontawesome6-6.7.2/latex-fontsize.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -946,14 +946,21 @@ Software extensions to Kubernetes that use custom resources to manage applicatio
 </section>
 <section id="minimal-helm-deployment" class="level4">
 <h4 class="anchored" data-anchor-id="minimal-helm-deployment">Minimal Helm deployment</h4>
-<p>Helm packages Kubernetes resource templates into a <em>chart</em> and fills them with settings from <code>values.yaml</code> when installing or upgrading a <em>release</em>. This example runs one Shiny application pod through a Deployment, which recreates the pod if it is deleted; a separate bare <code>Pod</code> manifest is therefore unnecessary.</p>
-<p>Assume a suitable Dockerfile already exists: the image must support OpenShift’s arbitrary non-root UID and the application must listen on <code>0.0.0.0:3838</code>. The cluster must be able to pull the image; a private registry additionally requires image-pull credentials. No ImageStream is required when referencing an image directly.</p>
+<p>Helm is a package manager for Kubernetes and OpenShift applications. It takes a chart (templates and configuration), generates Kubernetes resource definitions, and installs them as a named release. It also helps upgrade, roll back, and uninstall that release.</p>
+<p>Helm packages Kubernetes resource templates into a <em>chart</em> and fills them with settings from <code>values.yaml</code> when installing or upgrading a <em>release</em>. This example runs one application pod through a Deployment.</p>
+<p>Requirements:</p>
+<ul>
+<li>An existing Dockerfile that builds an image supporting OpenShift’s arbitrary non-root UID.</li>
+<li>The application listens on <code>0.0.0.0:3838</code>.</li>
+<li>The cluster can pull the image, with image-pull credentials for a private registry.</li>
+</ul>
+<p>No ImageStream is required when referencing an image directly.</p>
 <p>File structure:</p>
 <pre class="text"><code>deploy/
 ├── project.yaml                 # Create separately before installing the chart
 └── shiny/                       # Helm chart
-    ├── Chart.yaml               # Chart metadata
-    ├── values.yaml              # Default settings
+    ├── Chart.yaml               # Chart metadata (exact naming required)
+    ├── values.yaml              # Default settings (exact naming required)
     └── templates/
         ├── deployment.yaml      # Pod template and replica management
         ├── pvc.yaml             # Persistent application storage
@@ -961,13 +968,18 @@ Software extensions to Kubernetes that use custom resources to manage applicatio
 <section id="project" class="level5">
 <h5 class="anchored" data-anchor-id="project">Project</h5>
 <p><code>deploy/project.yaml</code> stays outside the chart so uninstalling the release does not delete the project:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-2" data-llms-code-original="apiVersion: project.openshift.io/v1 # <1>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>deploy/project.yaml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-2" data-filename="deploy/project.yaml" data-llms-code-original="apiVersion: project.openshift.io/v1 # <1>
 kind: Project
 metadata:
   name: shiny-demo # <2>"><pre class="sourceCode yaml code-annotation-code code-with-copy code-annotated"><code class="sourceCode yaml"><button class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="1">1</button><span id="annotated-cell-2-1" class="code-annotation-target"><a href="#annotated-cell-2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apiVersion</span><span class="kw">:</span><span class="at"> project.openshift.io/v1</span></span>
 <span id="annotated-cell-2-2"><a href="#annotated-cell-2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">kind</span><span class="kw">:</span><span class="at"> Project</span></span>
 <span id="annotated-cell-2-3"><a href="#annotated-cell-2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">metadata</span><span class="kw">:</span></span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="2">2</button><span id="annotated-cell-2-4" class="code-annotation-target"><a href="#annotated-cell-2-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">name</span><span class="kw">:</span><span class="at"> shiny-demo</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <dl class="code-annotation-container-hidden code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-2" data-target-annotation="1">1</dt>
 <dd>
@@ -982,12 +994,17 @@ metadata:
 </section>
 <section id="chart-metadata" class="level5">
 <h5 class="anchored" data-anchor-id="chart-metadata">Chart metadata</h5>
-<p><code>deploy/shiny/Chart.yaml</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-3" data-llms-code-original="apiVersion: v2 # <1>
+<p>Exact name <code>Chart.yaml</code> is required at the chart root directory.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>deploy/shiny/Chart.yaml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-3" data-filename="deploy/shiny/Chart.yaml" data-llms-code-original="apiVersion: v2 # <1>
 name: shiny
 version: 0.1.0 # <2>"><pre class="sourceCode yaml code-annotation-code code-with-copy code-annotated"><code class="sourceCode yaml"><button class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="1">1</button><span id="annotated-cell-3-1" class="code-annotation-target"><a href="#annotated-cell-3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apiVersion</span><span class="kw">:</span><span class="at"> v2</span></span>
 <span id="annotated-cell-3-2"><a href="#annotated-cell-3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> shiny</span></span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="2">2</button><span id="annotated-cell-3-3" class="code-annotation-target"><a href="#annotated-cell-3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">version</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.1.0</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <dl class="code-annotation-container-hidden code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-3" data-target-annotation="1">1</dt>
 <dd>
@@ -1001,8 +1018,12 @@ version: 0.1.0 # <2>"><pre class="sourceCode yaml code-annotation-code code-with
 </section>
 <section id="values" class="level5">
 <h5 class="anchored" data-anchor-id="values">Values</h5>
-<p><code>deploy/shiny/values.yaml</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4" data-llms-code-original="image:
+<p>Exact name <code>values.yaml</code> is required, when defaults are used.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>deploy/shiny/values.yaml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4" data-filename="deploy/shiny/values.yaml" data-llms-code-original="image:
   repository: quay.io/MY_COMPANY/shiny # <1>
   tag: &quot;1.0.0&quot;
 replicaCount: 1 # <2>
@@ -1035,6 +1056,7 @@ resources:
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="7">7</button><span id="annotated-cell-4-15" class="code-annotation-target"><a href="#annotated-cell-4-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">limits</span><span class="kw">:</span></span>
 <span id="annotated-cell-4-16"><a href="#annotated-cell-4-16" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cpu</span><span class="kw">:</span><span class="at"> </span><span class="st">"1"</span></span>
 <span id="annotated-cell-4-17"><a href="#annotated-cell-4-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">memory</span><span class="kw">:</span><span class="at"> 1Gi</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <dl class="code-annotation-container-hidden code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-4" data-target-annotation="1">1</dt>
 <dd>
@@ -1069,8 +1091,11 @@ resources:
 </section>
 <section id="persistent-storage" class="level5">
 <h5 class="anchored" data-anchor-id="persistent-storage">Persistent storage</h5>
-<p><code>deploy/shiny/templates/pvc.yaml</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-5" data-llms-code-original="apiVersion: v1
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>deploy/shiny/templates/pvc.yaml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-5" data-filename="deploy/shiny/templates/pvc.yaml" data-llms-code-original="apiVersion: v1
 kind: PersistentVolumeClaim # <1>
 metadata:
   name: &quot;{{ .Release.Name }}-data&quot; # <2>
@@ -1089,6 +1114,7 @@ spec:
 <span id="annotated-cell-5-8"><a href="#annotated-cell-5-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">resources</span><span class="kw">:</span></span>
 <span id="annotated-cell-5-9"><a href="#annotated-cell-5-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">requests</span><span class="kw">:</span></span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="4">4</button><span id="annotated-cell-5-10" class="code-annotation-target"><a href="#annotated-cell-5-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">storage</span><span class="kw">:</span><span class="at"> </span><span class="st">"{{ .Values.persistence.size }}"</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <dl class="code-annotation-container-hidden code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-5" data-target-annotation="1">1</dt>
 <dd>
@@ -1122,8 +1148,11 @@ spec:
 </section>
 <section id="deployment-and-pods" class="level5">
 <h5 class="anchored" data-anchor-id="deployment-and-pods">Deployment and pods</h5>
-<p><code>deploy/shiny/templates/deployment.yaml</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-6" data-llms-code-original="apiVersion: apps/v1
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>`deploy/shiny/templates/deployment.yaml`</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-6" data-filename="`deploy/shiny/templates/deployment.yaml`" data-llms-code-original="apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: &quot;{{ .Release.Name }}&quot; # <1>
@@ -1202,6 +1231,7 @@ spec:
 <span id="annotated-cell-6-38"><a href="#annotated-cell-6-38" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> data</span></span>
 <span id="annotated-cell-6-39"><a href="#annotated-cell-6-39" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">persistentVolumeClaim</span><span class="kw">:</span></span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="11">11</button><span id="annotated-cell-6-40" class="code-annotation-target"><a href="#annotated-cell-6-40" aria-hidden="true" tabindex="-1"></a><span class="at">            </span><span class="fu">claimName</span><span class="kw">:</span><span class="at"> </span><span class="st">"{{ .Release.Name }}-data"</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <dl class="code-annotation-container-hidden code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-6" data-target-annotation="1">1</dt>
 <dd>
@@ -1252,48 +1282,13 @@ spec:
 </section>
 <section id="service" class="level5">
 <h5 class="anchored" data-anchor-id="service">Service</h5>
-<p><code>deploy/shiny/templates/service.yaml</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-7" data-llms-code-original="apiVersion: v1
-kind: Service
-metadata:
-  name: &quot;{{ .Release.Name }}&quot; # <1>
-spec:
-  type: ClusterIP # <2>
-  selector:
-    app: &quot;{{ .Release.Name }}&quot; # <3>
-  ports:
-    - name: http
-      port: {{ .Values.service.port }}
-      targetPort: http # <4>"><pre class="sourceCode yaml code-annotation-code code-with-copy code-annotated"><code class="sourceCode yaml"><span id="annotated-cell-7-1"><a href="#annotated-cell-7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apiVersion</span><span class="kw">:</span><span class="at"> v1</span></span>
-<span id="annotated-cell-7-2"><a href="#annotated-cell-7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">kind</span><span class="kw">:</span><span class="at"> Service</span></span>
-<span id="annotated-cell-7-3"><a href="#annotated-cell-7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">metadata</span><span class="kw">:</span></span>
-<button class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="1">1</button><span id="annotated-cell-7-4" class="code-annotation-target"><a href="#annotated-cell-7-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">name</span><span class="kw">:</span><span class="at"> </span><span class="st">"{{ .Release.Name }}"</span></span>
-<span id="annotated-cell-7-5"><a href="#annotated-cell-7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">spec</span><span class="kw">:</span></span>
-<button class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="2">2</button><span id="annotated-cell-7-6" class="code-annotation-target"><a href="#annotated-cell-7-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">type</span><span class="kw">:</span><span class="at"> ClusterIP</span></span>
-<span id="annotated-cell-7-7"><a href="#annotated-cell-7-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">selector</span><span class="kw">:</span></span>
-<button class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="3">3</button><span id="annotated-cell-7-8" class="code-annotation-target"><a href="#annotated-cell-7-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">app</span><span class="kw">:</span><span class="at"> </span><span class="st">"{{ .Release.Name }}"</span></span>
-<span id="annotated-cell-7-9"><a href="#annotated-cell-7-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ports</span><span class="kw">:</span></span>
-<span id="annotated-cell-7-10"><a href="#annotated-cell-7-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> http</span></span>
-<span id="annotated-cell-7-11"><a href="#annotated-cell-7-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">port</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="at">{ .Values.service.port </span><span class="kw">}</span><span class="at">}</span></span>
-<button class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="4">4</button><span id="annotated-cell-7-12" class="code-annotation-target"><a href="#annotated-cell-7-12" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">targetPort</span><span class="kw">:</span><span class="at"> http</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<dl class="code-annotation-container-hidden code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-7" data-target-annotation="1">1</dt>
-<dd>
-<span data-code-cell="annotated-cell-7" data-code-lines="4" data-code-annotation="1">The Service uses the release name as its stable DNS name within the project.</span>
-</dd>
-<dt data-target-cell="annotated-cell-7" data-target-annotation="2">2</dt>
-<dd>
-<span data-code-cell="annotated-cell-7" data-code-lines="6" data-code-annotation="2"><code>ClusterIP</code> exposes the application inside the cluster rather than publishing a port on your computer or an external hostname.</span>
-</dd>
-<dt data-target-cell="annotated-cell-7" data-target-annotation="3">3</dt>
-<dd>
-<span data-code-cell="annotated-cell-7" data-code-lines="8" data-code-annotation="3"><code>selector</code> sends traffic to ready pods with the matching <code>app</code> label.</span>
-</dd>
-<dt data-target-cell="annotated-cell-7" data-target-annotation="4">4</dt>
-<dd>
-<span data-code-cell="annotated-cell-7" data-code-lines="12" data-code-annotation="4"><code>port</code> is the Service’s listening port and <code>targetPort</code> forwards traffic to the pod’s named <code>http</code> port.</span>
-</dd>
-</dl>
+<p><code>{yaml filename="deploy/shiny/templates/service.yaml"} apiVersion: v1 kind: Service metadata:   name: "{{ .Release.Name }}" # &lt;1&gt; spec:   type: ClusterIP # &lt;2&gt;   selector:     app: "{{ .Release.Name }}" # &lt;3&gt;   ports:     - name: http       port: {{ .Values.service.port }}       targetPort: http # &lt;4&gt;</code></p>
+<ol type="1">
+<li>The Service uses the release name as its stable DNS name within the project.</li>
+<li><code>ClusterIP</code> exposes the application inside the cluster rather than publishing a port on your computer or an external hostname.</li>
+<li><code>selector</code> sends traffic to ready pods with the matching <code>app</code> label.</li>
+<li><code>port</code> is the Service’s listening port and <code>targetPort</code> forwards traffic to the pod’s named <code>http</code> port.</li>
+</ol>
 </section>
 <section id="deploying-the-chart" class="level5">
 <h5 class="anchored" data-anchor-id="deploying-the-chart">Deploying the chart</h5>

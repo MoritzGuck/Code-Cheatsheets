@@ -154,9 +154,17 @@ Common commands:
 
 #### Minimal Helm deployment
 
-Helm packages Kubernetes resource templates into a *chart* and fills them with settings from `values.yaml` when installing or upgrading a *release*. This example runs one Shiny application pod through a Deployment, which recreates the pod if it is deleted; a separate bare `Pod` manifest is therefore unnecessary.
+Helm is a package manager for Kubernetes and OpenShift applications. It takes a chart (templates and configuration), generates Kubernetes resource definitions, and installs them as a named release. It also helps upgrade, roll back, and uninstall that release.
 
-Assume a suitable Dockerfile already exists: the image must support OpenShift’s arbitrary non-root UID and the application must listen on `0.0.0.0:3838`. The cluster must be able to pull the image; a private registry additionally requires image-pull credentials. No ImageStream is required when referencing an image directly.
+Helm packages Kubernetes resource templates into a *chart* and fills them with settings from `values.yaml` when installing or upgrading a *release*. This example runs one application pod through a Deployment.
+
+Requirements:
+
+- An existing Dockerfile that builds an image supporting OpenShift’s arbitrary non-root UID.
+- The application listens on `0.0.0.0:3838`.
+- The cluster can pull the image, with image-pull credentials for a private registry.
+
+No ImageStream is required when referencing an image directly.
 
 File structure:
 
@@ -164,8 +172,8 @@ File structure:
 deploy/
 ├── project.yaml                 # Create separately before installing the chart
 └── shiny/                       # Helm chart
-    ├── Chart.yaml               # Chart metadata
-    ├── values.yaml              # Default settings
+    ├── Chart.yaml               # Chart metadata (exact naming required)
+    ├── values.yaml              # Default settings (exact naming required)
     └── templates/
         ├── deployment.yaml      # Pod template and replica management
         ├── pvc.yaml             # Persistent application storage
@@ -190,7 +198,7 @@ Creating a `Project` typically requires administrator rights.
 
 ##### Chart metadata
 
-`deploy/shiny/Chart.yaml`:
+Exact name `Chart.yaml` is required at the chart root directory.
 
 ``` yaml
 apiVersion: v2 # <1>
@@ -203,7 +211,7 @@ version: 0.1.0 # <2>
 
 ##### Values
 
-`deploy/shiny/values.yaml`:
+Exact name `values.yaml` is required, when defaults are used.
 
 ``` yaml
 image:
@@ -237,8 +245,6 @@ These resource sizes are examples and should be adjusted to measured application
 
 ##### Persistent storage
 
-`deploy/shiny/templates/pvc.yaml`:
-
 ``` yaml
 apiVersion: v1
 kind: PersistentVolumeClaim # <1>
@@ -266,8 +272,6 @@ The mounted volume has its own permissions, replacing the image directory’s pe
 > Data survives pod replacement, but this chart manages the PVC, so `helm uninstall` also deletes the claim and may delete the underlying storage depending on its reclaim policy; arrange backups and a deliberate retention policy for important data.
 
 ##### Deployment and pods
-
-`deploy/shiny/templates/deployment.yaml`:
 
 ``` yaml
 apiVersion: apps/v1
@@ -328,22 +332,7 @@ No fixed `runAsUser` is set, allowing OpenShift to assign a UID permitted by the
 
 ##### Service
 
-`deploy/shiny/templates/service.yaml`:
-
-``` yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: "{{ .Release.Name }}" # <1>
-spec:
-  type: ClusterIP # <2>
-  selector:
-    app: "{{ .Release.Name }}" # <3>
-  ports:
-    - name: http
-      port: {{ .Values.service.port }}
-      targetPort: http # <4>
-```
+`{yaml filename="deploy/shiny/templates/service.yaml"} apiVersion: v1 kind: Service metadata: name: "{{ .Release.Name }}" # <1> spec: type: ClusterIP # <2> selector: app: "{{ .Release.Name }}" # <3> ports: - name: http port: {{ .Values.service.port }} targetPort: http # <4>`
 
 1.  The Service uses the release name as its stable DNS name within the project.
 2.  `ClusterIP` exposes the application inside the cluster rather than publishing a port on your computer or an external hostname.
