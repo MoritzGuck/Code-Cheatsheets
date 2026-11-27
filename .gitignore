@@ -404,8 +404,5 @@ FodyWeavers.xsd
 _site/*
 .DS_Store
 
-
-uv.lock
-
 _extensions/*
 **/*.quarto_ipynb
