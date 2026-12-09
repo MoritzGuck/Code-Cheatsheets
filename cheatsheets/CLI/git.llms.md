@@ -31,11 +31,11 @@ git clone url.com
 | Initialize a new git repository | `git init my-repo` |
 | Get the status of changes (staged, unstaged, untracked) | `git status` |
 | Track files to staging | `git add .` |
-| Remove files from staging | `git reset <file>` |
+| Remove files from staging | `git restore --staged <file>` |
 | Commit staged files | `git commit -m "informative commit message"` |
 | Discard changes in a file (**!**: Your changes will be lost) | `git restore <file>` |
 | Show commit history | `git log` |
-| Go back to a commit | `git checkout <commit hash>` |
+| Go back to a commit | `git switch --detach <commit hash>` |
 | Go back to the latest commit | `git checkout my-branch-name` |
 
 ### Working with remote repositories
@@ -48,14 +48,14 @@ git clone url.com
 
 ### Working with Branches
 
-| Description | Command |
-|----|----|
-| Create a new branch | `git branch my-branch-name` |
-| Switch to a branch | `git checkout my-branch-name` |
-| Create and switch to a new branch | `git checkout -b my-branch-name` or `git switch my-branch-name` |
-| Delete a branch | `git branch -d my-branch-name` |
-| List all branches | `git branch` |
-| Merge a branch into the current branch | `git merge my-branch-name` |
+| Description                            | Command                        |
+|----------------------------------------|--------------------------------|
+| Create a new branch                    | `git branch my-branch-name`    |
+| Switch to a branch                     | `git switch my-branch-name`    |
+| Create and switch to a new branch      | `git switch -c my-branch-name` |
+| Delete a branch                        | `git branch -d my-branch-name` |
+| List all branches                      | `git branch`                   |
+| Merge a branch into the current branch | `git merge my-branch-name`     |
 
 ## Workflows
 
@@ -81,66 +81,29 @@ git clone url.com
 
 ### Add changes from different branch to your branch
 
-1.  Get changes from remote repository
-
-:
-
 ``` bash
+# 1. Get changes from remote repository
 git fetch
-```
 
-2.  Check differences to branch you want merge into yours
-
-:
-
-``` bash
+# 2. Check differences to branch you want merge into yours
 git diff feature1..dev
-```
 
-3.  Merge changes from remote branch into your branch
-
-:
-
-``` bash
+# 3. Merge changes from remote branch into your branch
 git merge origin dev
-```
 
-4.  Check what files are(n’t) staged for commit
-
-:
-
-``` bash
+# 4. Check what files are(n't) staged for commit
 git status
-```
 
-5.  Stage all files that are tracked (not in .gitignore)
-
-:
-
-``` bash
+# 5. Stage all files that are tracked (not in .gitignore)
 git add .
-```
 
-    If necessary: Unstage all files (or a specific file) that are staged
-    :
+# If necessary: Unstage all files (or a specific file) that are staged
+git restore --staged [specific-file]
 
-    ```bash
-    git reset [specific-file]
-    ```
-
-6.  Commit all staged files (add to versioning history)
-
-:
-
-``` bash
+# 6. Commit all staged files (add to versioning history)
 git commit -m "[ticket-id + what you changed]"
-```
 
-7.  Load commits into remote git repository
-
-:
-
-``` bash
+# 7. Load commits into remote git repository
 git push
 ```
 
@@ -158,7 +121,7 @@ Pull changes into dev branch (and add your changes at the end)
 
 ``` bash
 git fetch
-git checkout dev
+git switch dev
 git pull --rebase feature1branch 
 ```
 
@@ -169,6 +132,8 @@ git cherry-pick [commit-SHA]
 ```
 
 ## Undo and Rollback
+
+## Undo commits before push
 
 Rollback the last commit  
 
@@ -186,14 +151,31 @@ git reset [commit-SHA]
 
 You can still see the changes from your HEAD in your files. To make the reset materialize, you need to discard these unstaged changes in git.
 
-Since you are now several commits behind the remote, you have to force push the changes: `git push -f origin [myBranchyBranch]`.
+Edit the most recent commit  
 
-To create a new commit to undo earlier commits, use `git revert`.
+``` bash
+# Change the message of the last commit
+git commit --amend -m "new message"
+
+# Change what the last commit contains (e.g., add forgotten files)
+git add forgotten-file
+git commit --amend --no-edit
+```
+
+## Undo commits after push
+
+To create a new commit to undo earlier commits, use `git revert`:
+
+``` bash
+git revert [commit-SHA]
+```
+
+Do **not** use `git reset` on commits that have already been pushed — it rewrites history and breaks collaboration.
 
 Travel back to a specific commit  
 
 ``` bash
-git checkout [commit-SHA]
+git switch --detach [commit-SHA]
 ```
 
 **Delete sensitive data from history:**  
@@ -204,8 +186,8 @@ git checkout [commit-SHA]
 | Description | Command |
 |----|----|
 | List all branches and show which one you are on | `git branch -a` |
-| Create new branch and check it out | `git checkout -b [branch-name]` |
-| Change to a specific branch | `git checkout [specific-branch]` |
+| Create new branch and check it out | `git switch -c [branch-name]` |
+| Change to a specific branch | `git switch [specific-branch]` |
 | Delete a specific branch | `git branch -d [specific-branch]` |
 | Rename the current branch | `git branch -m myNewBranch` |
 | Show commit history with branch dependencies | `git log --graph --oneline` |
