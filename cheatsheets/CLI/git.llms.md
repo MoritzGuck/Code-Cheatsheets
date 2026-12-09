@@ -61,23 +61,16 @@ git clone url.com
 
 ### Fetch newest changes of your branch from remote
 
-1.  Get changes from remote repository
+``` bash
+# 1. Get changes from remote repository
+git fetch
 
-:
+# 2. Check what changed
+git diff my-branch-name origin/my-branch-name
 
-    git fetch
-
-2.  Check what changed
-
-:
-
-    git diff my-branch-name origin/my-branch-name
-
-3.  Merge changes from remote branch into your branch
-
-:
-
-    git pull
+# 3. Merge changes from remote branch into your branch
+git pull
+```
 
 ### Add changes from different branch to your branch
 
