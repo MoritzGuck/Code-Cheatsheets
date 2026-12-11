@@ -17,10 +17,16 @@ uv is a Python package manager with additional features for managing Python vers
 
 ### Installation
 
-Install uv  
+## Mac
 
 ``` bash
-pipx install uv
+brew install uv
+```
+
+## Windows
+
+``` bash
+winget install --id=astral-sh.uv  -e
 ```
 
 Upgrade uv  
@@ -145,6 +151,16 @@ View the dependency tree
 ``` bash
 uv tree
 ```
+
+#### Audit dependencies
+
+Find vulnerabilities in your dependencies  
+
+``` bash
+uv audit
+```
+
+Fix with the commands below:
 
 #### Update dependencies
 
