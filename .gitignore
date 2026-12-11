@@ -406,3 +406,5 @@ _site/*
 
 _extensions/*
 **/*.quarto_ipynb
+
+.idea
