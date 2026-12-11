@@ -146,6 +146,20 @@ View the dependency tree
 uv tree
 ```
 
+#### Update dependencies
+
+Update all packages to the next compatible version  
+
+``` bash
+uv sync --upgrade 
+```
+
+Update a specific package to a required version  
+
+``` bash
+uv lock --upgrade-package 'awesome-package>=4.5.11'
+```
+
 ### Tools
 
 Install and manage tools from Python package indexes.
