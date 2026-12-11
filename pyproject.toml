@@ -6,7 +6,5 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "jupyter>=1.1.1",
-    "matplotlib>=3.10.3",
-    "plotly>=6.0.1",
-    "quarto>=0.1.0",
+    "quarto-cli>=1.11.9",
 ]

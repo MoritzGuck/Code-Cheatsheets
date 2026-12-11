@@ -11,8 +11,8 @@ If you find mistakes or want to contribute, please create an issue.
 
 The markdown-files must be rendered into html-pages.
 
-- **In Github actions**: Use the github workflows in `.githb`
+- **In Github actions**: Use the github workflows in `.github`
 - **On your local device**: 
-  - By installing Quarto `python3 -m pip install jupyter matplotlib plotly`
-  - ... and then previewing the change: `quarto preview [hello.qmd]`
-  - ... or rendering it: `quarto render [hello.qmd] --to html`
+  - By installing Quarto `uv sync`
+  - ... and then previewing the change: `uv run quarto preview [hello.qmd]`
+  - ... or rendering it: `uv run quarto render [hello.qmd] --to html`
