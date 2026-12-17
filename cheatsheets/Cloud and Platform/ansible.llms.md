@@ -8,7 +8,7 @@ Ansible is a task and infrastructure automation tool. It is agentless.
 
 Published
 
-December 11, 2026
+December 17, 2026
 
 ## Basic Concepts
 
