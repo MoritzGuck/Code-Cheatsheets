@@ -7,7 +7,7 @@ listing:
   sort: "title asc"
   fields: [title, description, categories]
   categories: true
-
+author: "Moritz Gück"
 ---
 
 This is a collection of my cheatsheets. Feel free to use them.
