@@ -28,7 +28,7 @@ website:
       - icon: github
         href: https://github.com/MoritzGuck/Code-Cheatsheets
     collapse-level: 3
-  favicon: assets/favicon.png
+  favicon: assets/favicon.svg
   llms-txt: true
 
 
